@@ -1,5 +1,5 @@
 <template>
-  <div class="preview-wrapper">
+  <div class="preview-wrapper" :style="wrapperStyle">
     <div ref="postCanvas" class="post-canvas" :style="canvasStyle">
       <!-- Background Image -->
       <div class="bg-image" :style="bgImageStyle"></div>
@@ -8,9 +8,6 @@
       <div v-if="preset === 'newspiece'" class="overlay overlay--newspiece" :style="newspieceOverlayStyle"></div>
       <div v-else-if="preset === 'editorial'" class="overlay overlay--editorial" :style="editorialOverlayStyle"></div>
       <div v-else class="overlay" :style="overlayStyle"></div>
-
-      <!-- Accent line -->
-      <div v-if="showAccentLine" class="accent-line" :style="{ background: dominantColor }"></div>
 
       <!-- Bottom section border (newspiece) -->
       <div
@@ -44,7 +41,12 @@
 export default {
   name: 'PostPreview',
   props: {
+    designMode: { type: String, default: 'post' },
     backgroundImage: { type: String, default: null },
+    imagePositionX: { type: Number, default: 50 },
+    imagePositionY: { type: Number, default: 50 },
+    imageScale: { type: Number, default: 1 },
+    canvasColor: { type: String, default: '#000000' },
     titleText: { type: String, default: '' },
     authorName: { type: String, default: '' },
     highlightText: { type: String, default: '' },
@@ -54,34 +56,47 @@ export default {
     fontSize: { type: Number, default: 38 },
     preset: { type: String, default: 'inspiration' },
     textAlign: { type: String, default: 'left' },
-    showAccentLine: { type: Boolean, default: true },
     subheaderText: { type: String, default: '' },
     subheaderFontSize: { type: Number, default: 18 },
     newspieceBottomHeight: { type: Number, default: 50 },
+    newspieceBottomColor: { type: String, default: '#000000' },
     showBottomBorder: { type: Boolean, default: false },
-    verticalCenter: { type: Boolean, default: false }
+    verticalCenter: { type: Boolean, default: false },
+    inspirationVerticalAlign: { type: String, default: 'center' }
   },
   computed: {
-    canvasStyle() {
-      if (this.backgroundImage) return { background: 'transparent' }
-      if (this.preset === 'newspiece') {
-        const topPct = 100 - this.newspieceBottomHeight
-        return {
-          background: `linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)`,
-          backgroundSize: `100% ${topPct}%`,
-          backgroundRepeat: 'no-repeat'
-        }
-      }
+    isReel() {
+      return this.designMode === 'reel'
+    },
+    wrapperStyle() {
       return {
-        background: `linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)`
+        aspectRatio: this.isReel ? '9 / 16' : '1 / 1',
+        maxWidth: this.isReel ? '320px' : '500px'
       }
+    },
+    canvasStyle() {
+      const style = {
+        aspectRatio: this.isReel ? '9 / 16' : '1 / 1'
+      }
+      if (this.backgroundImage) {
+        style.background = this.canvasColor
+      } else if (this.preset === 'newspiece') {
+        const topPct = 100 - this.newspieceBottomHeight
+        style.background = `linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)`
+        style.backgroundSize = `100% ${topPct}%`
+        style.backgroundRepeat = 'no-repeat'
+      } else {
+        style.background = `linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)`
+      }
+      return style
     },
     bgImageStyle() {
       if (!this.backgroundImage) return { display: 'none' }
       const base = {
         backgroundImage: `url(${this.backgroundImage})`,
         backgroundSize: 'cover',
-        backgroundPosition: 'center'
+        backgroundPosition: `${this.imagePositionX}% ${this.imagePositionY}%`,
+        transform: `scale(${this.imageScale})`
       }
       if (this.preset === 'newspiece') {
         base.height = `${100 - this.newspieceBottomHeight}%`
@@ -102,9 +117,13 @@ export default {
     newspieceOverlayStyle() {
       const splitPct = 100 - this.newspieceBottomHeight
       const fadeStart = splitPct - 15
+      const col = this.newspieceBottomColor
+      const r = parseInt(col.slice(1, 3), 16)
+      const g = parseInt(col.slice(3, 5), 16)
+      const b = parseInt(col.slice(5, 7), 16)
       return {
         top: `${fadeStart}%`,
-        background: `linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 40%, #000 65%, #000 100%)`
+        background: `linear-gradient(to bottom, transparent 0%, rgba(${r},${g},${b},0.6) 40%, ${col} 65%, ${col} 100%)`
       }
     },
     titleStyle() {
@@ -133,11 +152,15 @@ export default {
       if (this.preset === 'newspiece') {
         style.top = `${100 - this.newspieceBottomHeight}%`
         style.height = `${this.newspieceBottomHeight}%`
+        style.backgroundColor = this.newspieceBottomColor
         if (this.verticalCenter) {
           style.justifyContent = 'center'
           style.paddingTop = '0'
           style.paddingBottom = '0'
         }
+      } else if (this.preset === 'inspiration') {
+        const vMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' }
+        style.justifyContent = vMap[this.inspirationVerticalAlign] || 'center'
       }
       return style
     },
@@ -147,7 +170,9 @@ export default {
       const escapedHighlight = this.escapeHtml(this.highlightText)
       if (!escapedHighlight) return escaped
       try {
-        const regex = new RegExp(`(${escapedHighlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
+        const words = escapedHighlight.split(/\s+/).filter(Boolean)
+        const pattern = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+        const regex = new RegExp(`(${pattern})`, 'gi')
         return escaped.replace(regex, `<span style="color: ${this.highlightColor}">$1</span>`)
       } catch {
         return escaped
@@ -168,13 +193,12 @@ export default {
 .preview-wrapper {
   width: 100%;
   max-width: 500px;
-  aspect-ratio: 1 / 1;
+  transition: all 0.3s ease;
 }
 
 .post-canvas {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
@@ -190,15 +214,6 @@ export default {
   position: absolute;
   inset: 0;
   z-index: 1;
-}
-
-.accent-line {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  z-index: 3;
 }
 
 .post-content {
@@ -265,7 +280,7 @@ export default {
 
 .author-section {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
 }
 
@@ -273,6 +288,8 @@ export default {
   width: 32px;
   height: 2px;
   border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 0.55em;
 }
 
 .author-name {
@@ -282,5 +299,8 @@ export default {
   color: rgba(255, 255, 255, 0.7);
   text-transform: uppercase;
   letter-spacing: 2px;
+  word-break: break-word;
+  min-width: 0;
+  flex: 1;
 }
 </style>
