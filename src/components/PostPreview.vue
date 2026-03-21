@@ -128,7 +128,7 @@ export default {
     },
     titleStyle() {
       const style = {
-        fontSize: `${this.fontSize}px`,
+        fontSize: `${this.fontSize * 0.2}cqi`,
         lineHeight: '1.35',
         textAlign: this.textAlign
       }
@@ -139,7 +139,7 @@ export default {
     },
     subheaderStyle() {
       return {
-        fontSize: `${this.subheaderFontSize}px`,
+        fontSize: `${this.subheaderFontSize * 0.2}cqi`,
         lineHeight: '1.4',
         textAlign: this.textAlign
       }
@@ -194,6 +194,7 @@ export default {
   width: 100%;
   max-width: 500px;
   transition: all 0.3s ease;
+  container-type: inline-size;
 }
 
 .post-canvas {
@@ -223,17 +224,17 @@ export default {
   flex-direction: column;
   justify-content: center;
   height: 100%;
-  padding: 48px;
+  padding: 10%;
 }
 
 .post-content--editorial {
   justify-content: flex-end;
-  padding-bottom: 48px;
+  padding-bottom: 10%;
 }
 
 .post-content--newspiece {
   justify-content: flex-start;
-  padding-top: 24px;
+  padding-top: 5%;
 }
 
 .overlay--newspiece {
@@ -256,36 +257,36 @@ export default {
   font-family: 'Inter', sans-serif;
   color: rgba(255, 255, 255, 0.7);
   font-weight: 400;
-  margin-top: -16px;
-  margin-bottom: 16px;
+  margin-top: -3.2cqi;
+  margin-bottom: 3.2cqi;
 }
 
 .quote-mark {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 80px;
+  font-size: 16cqi;
   font-weight: 800;
   line-height: 0.8;
-  margin-bottom: 8px;
+  margin-bottom: 1.6cqi;
   opacity: 0.9;
-  max-height: 40px;
+  max-height: 8cqi;
 }
 
 .title-text {
   font-family: 'Playfair Display', Georgia, serif;
   color: #ffffff;
   font-weight: 700;
-  letter-spacing: -0.5px;
-  margin-bottom: 32px;
+  letter-spacing: -0.1cqi;
+  margin-bottom: 6.4cqi;
 }
 
 .author-section {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 2.8cqi;
 }
 
 .author-line {
-  width: 32px;
+  width: 6.4cqi;
   height: 2px;
   border-radius: 2px;
   flex-shrink: 0;
@@ -294,11 +295,11 @@ export default {
 
 .author-name {
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 2.8cqi;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.4cqi;
   word-break: break-word;
   min-width: 0;
   flex: 1;

@@ -134,10 +134,11 @@ export default {
       canvas.height = canvasH
       const ctx = canvas.getContext('2d')
 
-      // Scale factor based on actual rendered preview width
-      const previewEl = preview.$refs.postCanvas
-      const previewWidth = previewEl ? previewEl.offsetWidth : (isReel ? 320 : 500)
-      const sf = canvasW / previewWidth
+      // Scale factor: preview uses cqi units (0.2cqi per fontSize unit)
+      // so all sizes are proportional to the container width.
+      // The original px values were designed for a 500px wide preview,
+      // so always use 500 as the reference to keep downloads consistent.
+      const sf = canvasW / 500
 
       // Fill canvas background colour
       ctx.fillStyle = this.canvasColor
@@ -512,7 +513,8 @@ export default {
     flex-direction: column;
   }
   .preview-area {
-    padding: 24px;
+    padding: 16px;
+    gap: 16px;
   }
 }
 </style>
